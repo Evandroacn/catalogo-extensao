@@ -1,40 +1,26 @@
 import type { AppNotification } from '@/types'
-import { ApiError, mockRequest } from './http'
-import { notifications } from './mockDb'
+import { apiRequest } from './api'
 
 export const notificationsService = {
-  /**
-   * Lista notificações do usuário logado (mais recentes primeiro).
-   * GET /api/notifications
-   */
   listNotifications(userId: string): Promise<AppNotification[]> {
-    return mockRequest(() =>
-      notifications
-        .filter((n) => n.userId === userId)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    )
+    return apiRequest<AppNotification[]>(`/notifications?userId=${encodeURIComponent(userId)}`)
   },
 
-  /**
-   * Marca uma notificação como lida.
-   * PATCH /api/notifications/:id/read
-   */
   markAsRead(id: string): Promise<AppNotification> {
-    return mockRequest(() => {
-      const notification = notifications.find((n) => n.id === id)
-      if (!notification) throw new ApiError(404, 'NOTIFICATION_NOT_FOUND', 'Notificação não encontrada.')
-      notification.read = true
-      return notification
-    }, [100, 250])
+    return apiRequest<AppNotification>(`/notifications/${id}/read`, { method: 'PATCH' })
   },
 
-  /**
-   * Marca todas as notificações do usuário como lidas.
-   * PATCH /api/notifications/read-all
-   */
   markAllAsRead(userId: string): Promise<void> {
-    return mockRequest(() => {
-      notifications.filter((n) => n.userId === userId).forEach((n) => (n.read = true))
+    return apiRequest<void>('/notifications/read-all', {
+      method: 'PATCH',
+      body: JSON.stringify({ userId }),
+    })
+  },
+
+  /** Executa DELETE FROM Notificacao real no PostgreSQL para as notificações já lidas. */
+  deleteRead(userId: string): Promise<{ deleted: number }> {
+    return apiRequest<{ deleted: number }>(`/notifications/read?userId=${encodeURIComponent(userId)}`, {
+      method: 'DELETE',
     })
   },
 }

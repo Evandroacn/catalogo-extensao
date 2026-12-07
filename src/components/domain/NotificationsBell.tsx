@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, CheckCheck } from 'lucide-react'
+import { Bell, CheckCheck, Trash2 } from 'lucide-react'
 import NotificationItem from '@/components/domain/NotificationItem'
 import Modal from '@/components/overlays/Modal'
 import AlertBanner from '@/components/ui/AlertBanner'
@@ -39,6 +39,23 @@ export default function NotificationsBell() {
   }, [load])
 
   const unreadCount = items.filter((n) => !n.read).length
+
+  const readCount = items.filter((n) => n.read).length
+const [clearingRead, setClearingRead] = useState(false)
+
+const handleClearRead = async () => {
+  if (!user || readCount === 0) return
+  setClearingRead(true)
+  try {
+    await notificationsService.deleteRead(user.id)
+    setItems((prev) => prev.filter((n) => !n.read))
+    toast.success('Notificações lidas removidas do banco.')
+  } catch {
+    toast.error('Não foi possível remover as notificações lidas.')
+  } finally {
+    setClearingRead(false)
+  }
+}
 
   const handleOpenModal = () => {
     setOpen(true)
@@ -104,21 +121,32 @@ export default function NotificationsBell() {
         }
         footer={
           <div className="flex w-full flex-wrap items-center justify-between gap-3">
-            {unreadCount > 0 ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                leftIcon={<CheckCheck strokeWidth={ICON_STROKE} />}
-                isLoading={markingAll}
-                onClick={handleMarkAllAsRead}
-              >
-                Marcar todas como lidas
-              </Button>
-            ) : (
-              <span />
-            )}
-            <Button onClick={() => setOpen(false)}>Fechar</Button>
-          </div>
+  <div className="flex flex-wrap items-center gap-2">
+    {unreadCount > 0 && (
+      <Button
+        size="sm"
+        variant="ghost"
+        leftIcon={<CheckCheck strokeWidth={ICON_STROKE} />}
+        isLoading={markingAll}
+        onClick={handleMarkAllAsRead}
+      >
+        Marcar todas como lidas
+      </Button>
+    )}
+    {readCount > 0 && (
+      <Button
+        size="sm"
+        variant="destructive"
+        leftIcon={<Trash2 strokeWidth={ICON_STROKE} />}
+        isLoading={clearingRead}
+        onClick={handleClearRead}
+      >
+        Limpar lidas
+      </Button>
+    )}
+  </div>
+  <Button onClick={() => setOpen(false)}>Fechar</Button>
+</div>
         }
       >
         {error ? (
