@@ -1,0 +1,238 @@
+{
+  "info": {
+    "name": "Catálogo UFC — Banco de Dados I",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. SELECT (Leitura)",
+      "item": [
+        {
+          "name": "SELECT 1 — Testar conexão PostgreSQL",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3001/api/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "health"]
+            }
+          }
+        },
+        {
+          "name": "SELECT 2 — Listar atividades publicadas (JOIN Usuario)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3001/api/activities?isPublic=true",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "activities"],
+              "query": [{ "key": "isPublic", "value": "true" }]
+            }
+          }
+        },
+        {
+          "name": "SELECT 3 — Detalhe da atividade + Avaliação + Comentário",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3001/api/activities/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "activities", "1"]
+            }
+          }
+        },
+        {
+          "name": "SELECT 4 — Listar membros ativos",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3001/api/members?active=true",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "members"],
+              "query": [{ "key": "active", "value": "true" }]
+            }
+          }
+        },
+        {
+          "name": "SELECT 5 — Histórico da atividade 1 (JOIN Usuario)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3001/api/activities/1/history",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "activities", "1", "history"]
+            }
+          }
+        },
+        {
+          "name": "SELECT 6 — Notificações da Orientadora (JOIN Atividade)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3001/api/notifications?userId=1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "notifications"],
+              "query": [{ "key": "userId", "value": "1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. INSERT (Inserção)",
+      "item": [
+        {
+          "name": "INSERT 1 — Cadastrar novo membro (2 SELECTs + INSERT Usuario)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Lucas Ferreira Nunes\",\n  \"email\": \"lucas.nunes@ufc.br\",\n  \"matricula\": \"549812\",\n  \"phone\": \"(85) 99444-3322\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "http://localhost:3001/api/members",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "members"]
+            }
+          }
+        },
+        {
+          "name": "INSERT 2 — Criar nova atividade (INSERT Atividade + Historico)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"title\": \"Jogo da Velha Algorítmico\",\n    \"subjects\": [\"Matemática\"],\n    \"type\": \"Desplugada\",\n    \"schoolLevels\": [\"Anos Finais\"],\n    \"durationMinutes\": 50,\n    \"materials\": [\"Papel quadriculado\", \"Lápis\"],\n    \"description\": \"Atividade desplugada para praticar tomada de decisão e árvores de possibilidades.\"\n  },\n  \"author\": {\n    \"id\": \"2\",\n    \"name\": \"Francisco Ulisses Silva\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "http://localhost:3001/api/activities",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "activities"]
+            }
+          }
+        },
+        {
+          "name": "INSERT 3 — Avaliar atividade em revisão (INSERT Avaliacao + Comentario + Historico + Notificacao)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"devolver\",\n  \"reviewer\": {\n    \"id\": \"1\",\n    \"name\": \"Profa. Mara Franklin Bonates\"\n  },\n  \"notes\": \"Ótima proposta, ajustar apenas o tempo estimado.\",\n  \"fieldComments\": {\n    \"plano_de_aula\": \"Detalhar melhor os blocos de colisão no Scratch.\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "http://localhost:3001/api/activities/3/review",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "activities", "3", "review"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. UPDATE (Atualização)",
+      "item": [
+        {
+          "name": "UPDATE 1 — Atualizar atividade (rascunho ID 4)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": {\n    \"title\": \"Caça-Palavras de Padrões Textuais (Revisado)\",\n    \"subjects\": [\"Português\"],\n    \"type\": \"Desplugada\",\n    \"schoolLevels\": [\"Anos Iniciais\"],\n    \"durationMinutes\": 100,\n    \"materials\": [\"Folhas impressas\", \"Lápis de cor\", \"Cartolina\"],\n    \"description\": \"Versão atualizada da atividade de reconhecimento de padrões em poemas.\"\n  },\n  \"actor\": {\n    \"id\": \"3\",\n    \"name\": \"Maria Jéssica Rocha\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "http://localhost:3001/api/activities/4",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "activities", "4"]
+            }
+          }
+        },
+        {
+          "name": "UPDATE 2 — Alternar status_conta de usuário (ID 4)",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "http://localhost:3001/api/members/4/status",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "members", "4", "status"]
+            }
+          }
+        },
+        {
+          "name": "UPDATE 3 — Marcar notificação ID 1 como lida",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "http://localhost:3001/api/notifications/1/read",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "notifications", "1", "read"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. DELETE (Remoção)",
+      "item": [
+        {
+          "name": "DELETE 1 — Remover notificações lidas da Orientadora",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "http://localhost:3001/api/notifications/read?userId=1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "notifications", "read"],
+              "query": [{ "key": "userId", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "DELETE 2 — Excluir definitivamente atividade arquivada (ID 5)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "http://localhost:3001/api/activities/5",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3001",
+              "path": ["api", "activities", "5"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

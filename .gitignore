@@ -8,10 +8,12 @@ vite.config.*.timestamp-*
 *.tsbuildinfo
 *-debug.log*
 logs/
-*.log
+*.logS
 .claude-replay.*
 .tmp-*
 /.figma/design-context/
+!.env.example
+!backend/.env.example
 
 # Platform-managed agentplat state, not project source. In the
 # client-initiated single-repo workspace layout (make's `Path: "."` spec) the
